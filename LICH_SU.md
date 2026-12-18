@@ -7,7 +7,7 @@
 
 ## 1. Trạng thái hiện tại
 
-*Cập nhật: 18/12/2026 — Xong Giai đoạn 3 (Video & Studio): dựng thật 3 video + 1 video skill bằng VieNeu + Claude Code. Chưa đăng thật lên nền tảng nào (chờ người dùng kết nối). Git: chờ người dùng.*
+*Cập nhật: 18/12/2026 — Xong Giai đoạn 3 (Video & Studio): dựng thật 3 video + 1 video skill bằng VieNeu + Claude Code. Chưa đăng thật lên nền tảng nào (chờ người dùng kết nối). Git: `main` → `git@github-doanh:is-buiquocdoanh/OmniCast.git`.*
 
 | Phần | Trạng thái |
 |---|---|
@@ -28,15 +28,14 @@
 | Tài sản thương hiệu (`data/brands/<slug>/assets/`): logo, ảnh, nhạc, intro, outro, font — trang Thương hiệu → 🎬 Video & giọng đọc | ✅ |
 | **Studio lồng tiếng** (`#/studio`, chép ClipForge, API `/api/studio/…`) + **Thư viện video** (`#/library`) | ✅ |
 | Tự động hoá theo công thức, thống kê | ⏳ GĐ4–5 |
-| Git | ❌ Chưa `git init` — chờ người dùng chọn tên repo GitHub, công khai/riêng tư |
+| Git | ✅ `main` → github.com/is-buiquocdoanh/OmniCast (remote SSH alias `github-doanh`, như Tool_TTS) |
 
 ## 2. Việc tiếp theo
 
-1. (Người dùng) Quyết định repo GitHub → `git init`, commit đầu, đẩy lên.
-2. (Người dùng) Thử thật có kiểm soát: nhập app Facebook ở trang Kết nối, đăng ký Redirect URI
+1. (Người dùng) Thử thật có kiểm soát: nhập app Facebook ở trang Kết nối, đăng ký Redirect URI
    `http://localhost:7870/api/oauth/facebook/callback` trong app Meta, kết nối, đăng 1 bài lên 1 Page thử. AI không tự đăng thật.
-3. (Người dùng) Thử đăng video: Reels (Facebook) + Shorts (YouTube) + TikTok hộp nháp với 1 video đã dựng.
-4. Giai đoạn 4 — Tự động hoá 24/7 (`docs/04-lo-trinh.md`): bảng `recipes` theo thương hiệu, worker jobs có hàng đợi + khoá GPU,
+2. (Người dùng) Thử đăng video: Reels (Facebook) + Shorts (YouTube) + TikTok hộp nháp với 1 video đã dựng.
+3. Giai đoạn 4 — Tự động hoá 24/7 (`docs/04-lo-trinh.md`): bảng `recipes` theo thương hiệu, worker jobs có hàng đợi + khoá GPU,
    nghiên cứu nguồn (`content/research.py`), email caption TikTok (`notify.py`).
 
 ## 3. Cách chạy
@@ -89,10 +88,16 @@ uv venv --python 3.10 .venv; uv pip install -p .venv -e ".[dev]"
   đọc thương hiệu đang làm qua `contextvars` (`with skill_ctx.use(brand)` trong việc nền). Skill tự có thì `id` dạng `claude:<tên>`.
 - `profile.video` được gộp theo khoá khi PATCH thương hiệu (không mất các mục khác), nhưng `video` là một khoá → giao diện gửi cả bộ.
 - Đổi khung `edit.reframe`: chế độ blur dùng ảnh nhỏ 1/4 làm nền rồi phóng to (nhanh hơn gblur trên khung 1080p).
+- **Git:** remote phải dùng alias SSH `github-doanh` (`git@github-doanh:is-buiquocdoanh/OmniCast.git`); `git@github.com:` đăng nhập
+  bằng tài khoản khác (doanhbq-coder) → bị từ chối quyền.
 - TikTok hộp nháp **không** mang caption sang app — người dùng chép caption ở trang Duyệt. YouTube/TikTok không nhận bài chữ;
   bài viết chỉ đăng được lên Facebook (`check_capability`).
 
 ## 5. Nhật ký
+
+### 18/12/2026: Đưa lên GitHub (Claude Code)
+- `git init` nhánh `main`, commit đầu (giai đoạn 0–3), đẩy lên github.com/is-buiquocdoanh/OmniCast. Đã kiểm tra: không có
+  `data/`, `output/`, `workspace/`, `.local_private/`, giọng clone, key thật (chỉ key giả trong test).
 
 ### 18/12/2026: Giai đoạn 3 — Video & Studio (Claude Code)
 - Yêu cầu: "làm tiếp giai đoạn 3 đi, xong tự test luôn".

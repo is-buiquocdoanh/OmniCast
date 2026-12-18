@@ -33,7 +33,7 @@
 - Bí mật (API key, token OAuth) chỉ nằm trong `.local_private/` (qua `omnicast/storage/secrets.py`), không bao giờ trả về giao diện,
   không ghi log, không commit.
 - Git: không commit `.local_private/`, `data/`, `output/`, `workspace/`, `voices/*`. Kiểm tra không có key/token trước khi commit.
-  Chỉ commit/push khi người dùng yêu cầu.
+  Chỉ commit/push khi người dùng yêu cầu. Repo: `main` → `git@github-doanh:is-buiquocdoanh/OmniCast.git` (alias SSH `github-doanh`).
 - Trước khi commit: `pytest` và `uvx ruff check omnicast tests server.py` phải sạch.
   - Windows: `.\.venv\Scripts\python.exe -m pytest` · Linux: `.venv/bin/python -m pytest`
 - Sửa phần lồng tiếng/dựng video → **dựng thử một video thật**, không chỉ chạy test.
