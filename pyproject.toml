@@ -1,0 +1,36 @@
+[project]
+name = "omnicast"
+version = "0.1.0"
+description = "Xây và vận hành nhiều kênh Facebook, YouTube, TikTok: AI tạo video & bài viết theo thương hiệu, lên lịch, đăng"
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi", "uvicorn", "python-multipart",
+    "httpx",
+    "anthropic", "openai",    # lớp AI (omnicast/ai/providers.py)
+    "numpy", "soundfile", "pillow",   # dựng video: ghép giọng, vẽ khung hình (nhẹ, không cần GPU)
+]
+
+[project.optional-dependencies]
+media = [                                                 # giọng đọc VieNeu + engine skill 3D
+    "vieneu==3.8.3",          # ghim: code TTS dùng thuộc tính nội bộ của thư viện (_preset_voices, _default_voice)
+    "playwright",             # skill 3D: Chromium headless render từng khung hình
+    "segno",
+]
+gpu = ["torch==2.8.0", "torchaudio==2.8.0", "transformers==4.57.6"]
+dev = ["pytest", "ruff"]
+
+[tool.setuptools.packages.find]
+include = ["omnicast*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-p no:cacheprovider"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+extend-exclude = ["workspace", "output", "data", ".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E701", "E702", "B008", "E501", "E731"]

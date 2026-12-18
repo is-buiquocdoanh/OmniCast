@@ -1,0 +1,27 @@
+# Môi trường / cache
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+node_modules/
+
+# Bí mật: API key, token OAuth — KHÔNG BAO GIỜ commit
+.local_private/
+.env
+.env.*
+*.pem
+*.key
+
+# Dữ liệu chạy & file sinh ra
+output/
+workspace/
+data/
+*.db
+*.sqlite*
+*.log
+
+# Giọng clone (dữ liệu giọng của người thật)
+voices/*
+!voices/.gitkeep

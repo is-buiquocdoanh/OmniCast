@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio lồng tiếng · OmniCast</title>
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/studio.css">
+</head>
+<body data-route="studio" data-theme="dark" class="studio-page">
+
+<header id="top">
+  <a class="brand" href="/" title="Về OmniCast">← <b>OmniCast</b></a>
+  <div class="top-project"><span class="studio-project" id="studioProjectName">Chưa có video trong dự án</span><span class="format-chip" id="studioFormat">Chưa có video</span></div>
+  <div id="status"><div class="spin"></div><span id="statusText">Sẵn sàng</span></div>
+  <button id="studioImportBtn">＋ Nạp video</button>
+  <button id="themeToggle" class="theme-toggle" type="button" aria-label="Chuy&#7875;n sang giao di&#7879;n s&#225;ng" title="Chuy&#7875;n sang giao di&#7879;n s&#225;ng"><span class="theme-icon">&#9728;</span><span class="theme-label">S&#225;ng</span></button>
+  <button id="refreshBtn" title="Sinh lại giọng cho các câu đã sửa">↻ Cập nhật giọng</button>
+  <button class="primary" id="exportBtn">⬇ Xuất video</button>
+</header>
+
+<div id="workspace" class="app-view">
+<div id="studioToolbar">
+  <div class="studio-tools">
+    <button data-studio-target="pMedia">Thư viện</button>
+    <button data-studio-target="pVoices">Giọng đọc</button>
+    <button data-studio-target="pCue">Chỉnh sửa</button>
+    <button data-studio-target="pAudio">Âm thanh</button>
+  </div>
+</div>
+<div id="main">
+  <!-- LEFT -->
+  <aside class="panel" id="left">
+    <div class="tabs" data-tabs="left">
+      <button class="on" data-pane="pMedia">📁 Media</button>
+      <button data-pane="pTrans" data-f="translate">🌐 Dịch</button>
+      <button data-pane="pVoices">🗣️ Giọng</button>
+      <button data-pane="pText">📝 Văn bản</button>
+    </div>
+
+    <div class="pane on" id="pMedia">
+      <div class="sec">
+        <h4>Video</h4>
+        <div id="videoSlot" class="slot" data-kind="video"></div>
+      </div>
+      <div class="sec">
+        <h4>Phụ đề</h4>
+        <div id="subSlot" class="slot" data-kind="sub"></div>
+        <div class="row">
+          <button class="grow" id="pasteBtn">📋 Dán SRT</button>
+          <button class="grow" id="dlSrtBtn" disabled>⬇ Tải SRT</button>
+        </div>
+      </div>
+      <div class="sec" data-f="translate">
+        <h4>Nền gốc (đã tách giọng)</h4>
+        <div id="bgSlot" class="slot" data-kind="bg"></div>
+      </div>
+      <div class="sec">
+        <h4>Nhạc nền</h4>
+        <div id="bgmSlot" class="slot" data-kind="bgm"></div>
+      </div>
+      <p class="muted" style="font-size:12px;margin:4px 0 0">Mẹo: kéo thả video, file .srt và nhạc vào bất kỳ đâu trên màn hình.</p>
+    </div>
+
+    <div class="pane" id="pTrans" data-f="translate">
+      <div class="muted" style="font-size:12px">Biến video nước ngoài thành video tiếng Việt: tách giọng gốc → nhận dạng lời thoại → dịch → lồng tiếng. Nạp video ở tab Media trước.</div>
+      <div class="field"><label>Ngôn ngữ gốc</label>
+        <select id="trLang"><option value="zh">Tiếng Trung</option><option value="en">Tiếng Anh</option><option value="ja">Tiếng Nhật</option><option value="ko">Tiếng Hàn</option><option value="">Tự nhận diện</option></select></div>
+      <label class="row"><input type="checkbox" id="trSep" checked> Tách giọng gốc, giữ nhạc nền &amp; tiếng động</label>
+      <div class="field"><label>Bối cảnh cho người dịch (nên điền)</label>
+        <textarea id="trCtx" rows="4" placeholder="Vd: Phim cổ trang. Nam chính Lý Thần, nữ chính Tô Uyển, xưng ta – nàng. Giọng hài hước."></textarea></div>
+      <details class="sec"><summary><h4 style="display:inline">⚙️ Nâng cao</h4></summary>
+        <div class="field"><label>Model nhận dạng</label>
+          <select id="trAsr"><option value="large-v3">large-v3 (chính xác nhất)</option><option value="large-v3-turbo">large-v3-turbo (nhanh hơn)</option></select></div>
+        <div class="field"><label>Model dịch (Ollama)</label><input type="text" id="trLlm" placeholder="qwen3:8b"></div>
+      </details>
+      <div id="llmBox"></div>
+      <button class="primary" id="trBtn">🌐 Dịch &amp; lồng tiếng</button>
+      <div id="trProg"></div>
+    </div>
+
+    <div class="pane" id="pVoices">
+      <input type="text" id="vSearch" placeholder="🔍 Tìm giọng (nam, nữ, Bắc, Nam, tin tức…)">
+      <div class="vlist" id="vList"></div>
+      <hr>
+      <details class="sec" id="cloneBox">
+        <summary><h4 style="display:inline">🧬 Clone giọng mới</h4></summary>
+        <input type="text" id="cName" placeholder="Tên giọng, vd: Giọng của tôi">
+        <div class="row">
+          <button class="grow" id="cPick">📂 Chọn file</button>
+          <button class="grow" id="cRec">⏺ Ghi âm</button>
+        </div>
+        <div class="muted" id="cFileInfo" style="font-size:12px">3–8 giây, rõ tiếng, một người nói.</div>
+        <label class="row"><input type="checkbox" id="cDenoise" checked> Khử nhiễu</label>
+        <button class="primary" id="cBtn">🧬 Clone</button>
+      </details>
+    </div>
+
+    <div class="pane" id="pText">
+      <div class="muted" style="font-size:12px">Đọc nhanh một đoạn văn bản bằng giọng đang chọn. Mỗi đoạn cách nhau một dòng trống.</div>
+      <textarea id="tText" style="flex:1;min-height:120px" placeholder="Nhập văn bản…"></textarea>
+      <div class="field"><label>Tốc độ <span id="tSpeedV">1.00x</span></label><input type="range" id="tSpeed" min="0.7" max="1.5" step="0.05" value="1"></div>
+      <div class="row">
+        <select id="tFmt" style="width:90px"><option value="mp3">MP3</option><option value="wav">WAV</option></select>
+        <button class="primary grow" id="tBtn">🔊 Tạo audio</button>
+      </div>
+      <div id="tOut"></div>
+    </div>
+  </aside>
+
+  <!-- CENTER -->
+  <section id="center">
+    <div id="stage">
+      <button id="ccBtn" title="Bật/tắt hiển thị phụ đề khi xem trước (phím C)">CC</button>
+      <button id="coverBtn" title="Vẽ vùng che sub gốc (in cứng trên video)">▭ Che sub</button>
+      <div id="drawHint">Kéo chuột trên video để khoanh vùng sub gốc · Esc để huỷ</div>
+      <div id="screen">
+        <video id="vid" preload="auto" playsinline></video>
+        <div id="empty"><div style="font-size:34px">🎬</div><b>Kéo thả video + file phụ đề (.srt) vào đây</b><br>
+          hoặc dùng tab Media bên trái.<br>Không có video vẫn lồng tiếng được từ phụ đề.</div>
+        <div id="coverBox"></div>
+        <div id="subov"></div>
+      </div>
+    </div>
+    <div id="previewControls"><button class="ghost" id="prevBack" title="Lùi 5 giây (Shift + ←)">−5s</button><button id="previewPlay" title="Phát hoặc tạm dừng (Space)">▶</button><button class="ghost" id="prevFwd" title="Tiến 5 giây (Shift + →)">+5s</button><span id="previewTime">00:00.0 / 00:00.0</span><span class="hint">Space phát · ← → tua · S tách video</span></div>
+  </section>
+
+  <!-- RIGHT -->
+  <aside class="panel" id="right">
+    <div class="tabs" data-tabs="right">
+      <button class="on" data-pane="pCue">✏️ Câu thoại</button>
+      <button data-pane="pAudio">🎚️ Âm thanh</button>
+    </div>
+    <div class="pane on" id="pCue">
+      <div class="sec" id="videoBox">
+        <h4>Đoạn video đang chọn</h4>
+        <div class="seg-info" id="vSegInfo"></div>
+        <div class="seg-actions">
+          <button id="vSplit" class="wide" title="Tách video tại đầu phát (phím S)">✂ Tách tại đầu phát</button>
+          <button id="vTrimL" title="Bỏ phần từ đầu đoạn đến đầu phát">⇤ Cắt đầu</button>
+          <button id="vTrimR" title="Bỏ phần từ đầu phát đến cuối đoạn">Cắt cuối ⇥</button>
+          <button id="vDel" class="wide danger" title="Xoá đoạn này (Delete)">🗑 Xoá đoạn</button>
+        </div>
+        <div class="tip">Kéo mép đoạn trên timeline để cắt bớt hoặc lấy lại. Phụ đề tự dồn theo video, nhạc nền giữ nguyên vị trí. File gốc không bị đổi; hoàn tác bằng Ctrl+Z, video chỉ được cắt thật khi xuất.</div>
+      </div>
+      <div class="sec" id="musicBox">
+        <h4>Đoạn nhạc đang chọn</h4>
+        <div class="row"><b class="grow" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">🎵 <span id="mName"></span></b></div>
+        <div class="field"><label>Chọn khúc nhạc cần lấy trong bài</label>
+          <div class="trim" id="mTrim"><canvas id="mTrimWave"></canvas><div class="trim-win" id="mWin"><i class="l"></i><i class="r"></i></div><div class="trim-ph" id="mTrimPh"></div></div>
+          <div class="row muted" style="font-size:11px"><span id="mInT"></span><span class="grow" style="text-align:center" id="mLenT"></span><span id="mOutT"></span></div>
+        </div>
+        <button id="mPrev">▶ Nghe đoạn đã chọn</button>
+        <div class="row">
+          <div class="field grow"><label>Lấy từ (s)</label><input type="number" id="mIn" step="0.1" min="0"></div>
+          <div class="field grow"><label>Đến (s)</label><input type="number" id="mOut" step="0.1" min="0"></div>
+          <div class="field grow"><label>Đặt ở (s)</label><input type="number" id="mStart" step="0.1" min="0" title="Vị trí trên timeline"></div>
+        </div>
+        <div class="field"><label>Âm lượng đoạn <span id="mVolV">100%</span></label><input type="range" id="mVol" min="0" max="2" step="0.05" value="1"></div>
+        <div class="field"><label>Fade in <span id="mFiV">0.0s</span></label><input type="range" id="mFi" min="0" max="5" step="0.1" value="0"></div>
+        <div class="field"><label>Fade out <span id="mFoV">0.0s</span></label><input type="range" id="mFo" min="0" max="5" step="0.1" value="0"></div>
+        <div class="muted" style="font-size:11px">Ô sóng nhạc: kéo 2 đầu trắng để chọn khúc · kéo khung để trượt · bấm chỗ khác để nhảy tới.<br>Trên timeline: kéo giữa đoạn để dời · kéo mép để cắt · giữ <b>Shift</b> khi kéo để trượt nội dung · <b>Alt</b> tắt hít</div>
+        <div class="row"><button class="grow" id="mSplit">✂ Tách tại đầu phát</button><button id="mDel" title="Xoá đoạn (Delete)">🗑</button></div>
+      </div>
+      <div class="sec" id="cueSec">
+        <h4>Câu đang chọn</h4>
+        <div class="nosel" id="noSel">Bấm vào một câu trên timeline để sửa lời hoặc thời gian.</div>
+        <div class="sec" id="cueBox">
+          <div class="row"><b id="cueNo">#1</b><span class="grow"></span><span class="badge" id="cueBadge"></span></div>
+          <div class="row">
+            <div class="field grow"><label>Bắt đầu (s)</label><input type="number" id="cStart" step="0.1" min="0"></div>
+            <div class="field grow"><label>Kết thúc (s)</label><input type="number" id="cEnd" step="0.1" min="0"></div>
+          </div>
+          <textarea id="cText" rows="3"></textarea>
+          <div class="srcbox" id="cSrc"></div>
+          <div class="muted" id="cueInfo" style="font-size:12px"></div>
+          <div class="row">
+            <button class="grow" id="cuePlay">▶ Nghe</button>
+            <button class="grow" id="cueRegen" title="Sinh lại câu này với cách đọc khác">↻ Đọc lại</button>
+            <button id="cueTr" data-f="translate" title="Dịch lại câu này từ lời gốc">🌐</button>
+            <button id="cueDel" title="Xoá câu">🗑</button>
+          </div>
+        </div>
+      </div>
+      <hr>
+      <div class="sec" id="ttsSettings">
+        <h4>Giọng đọc</h4>
+        <select id="voiceSel"></select>
+        <div class="field"><label>Độ biến hoá <span id="tempV">0.80</span></label><input type="range" id="temp" min="0.4" max="1" step="0.05" value="0.8"></div>
+        <div class="field"><label>Tốc độ tối đa khi câu dài <span id="maxSpV">1.40x</span></label><input type="range" id="maxSp" min="1" max="2" step="0.05" value="1.4"></div>
+      </div>
+    </div>
+    <div class="pane" id="pAudio">
+      <div class="sec">
+        <h4>Âm thanh</h4>
+        <div class="field"><label>Âm gốc của video <span id="origV">0%</span></label><input type="range" id="orig" min="0" max="1" step="0.05" value="0"></div>
+        <div class="field" data-f="translate"><label>Nền gốc (không lời) <span id="bgVolV">100%</span></label><input type="range" id="bgVol" min="0" max="1.5" step="0.05" value="1"></div>
+        <div class="field"><label>Nhạc nền <span id="bgmVolV">15%</span></label><input type="range" id="bgmVol" min="0" max="1" step="0.05" value="0.15"></div>
+      </div>
+      <hr>
+      <div class="sec">
+        <h4>Xuất</h4>
+        <label class="row"><input type="checkbox" id="burn"> In cứng phụ đề lên video</label>
+        <div class="muted" style="font-size:11px;margin:-4px 0 0 24px">Để tắt nếu video gốc đã có sẵn sub.</div>
+        <label class="row"><input type="checkbox" id="wm" checked> Watermark âm thanh ẩn</label>
+        <div class="field"><label>Che sub gốc trên video</label>
+          <select id="coverMode"><option value="">Không che</option><option value="blur">Làm mờ</option><option value="box">Dải đen</option></select></div>
+        <button id="coverDraw">▭ Vẽ lại vùng che</button>
+        <div class="muted" style="font-size:11px;margin-top:-4px">Khi bật "In cứng phụ đề", vietsub sẽ nằm giữa vùng che.</div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<!-- TIMELINE -->
+<footer id="tl">
+  <div id="tlResize" title="Kéo để đổi chiều cao timeline"></div>
+  <div class="tl-bar">
+    <button class="ghost" id="splitBtn" title="Tách tại đầu phát: đoạn nhạc nếu đang chọn nhạc, còn lại là video (Ctrl+B)">✂ Tách</button>
+    <button class="ghost" id="delSegBtn" title="Xoá đoạn video đang chọn (Delete)" disabled>🗑 Xoá đoạn</button>
+    <button class="ghost" id="undoBtn" title="Hoàn tác cắt video và chỉnh nhạc (Ctrl+Z)">↶ Hoàn tác</button>
+    <span class="tl-sep"></span>
+    <button class="ghost" id="addCue" title="Thêm câu tại vị trí đầu phát">＋ Thêm câu</button>
+    <span class="grow"></span>
+    <span id="summary" class="muted"></span>
+    <span class="muted" style="font-size:12px">🔍</span>
+    <input type="range" id="zoom" min="8" max="200" value="60" style="width:120px">
+  </div>
+  <div class="tl-body">
+    <div class="tl-labels"><div>🎞 Video</div><div>💬 Phụ đề</div><div>🔊 Giọng</div><div data-f="translate">🎼 Nền gốc</div><div>🎵 Nhạc</div></div>
+    <div id="tlScroll">
+      <div id="tlInner">
+        <div id="ruler"></div>
+        <div id="tracks">
+          <div class="track" id="trVideo"></div>
+          <div class="track" id="trSub"></div>
+          <div class="track" id="trVoice"></div>
+          <div class="track" id="trBg" data-f="translate"></div>
+          <div class="track" id="trBgm"></div>
+        </div>
+        <div id="playhead"></div>
+      </div>
+    </div>
+  </div>
+</footer>
+</div>
+
+<!-- Modals -->
+<div class="modal" id="pasteModal"><div class="box">
+  <h3>Dán nội dung phụ đề (SRT / VTT)</h3>
+  <textarea id="pasteText" rows="14" placeholder="1&#10;00:00:00,500 --> 00:00:03,500&#10;Xin chào các bạn"></textarea>
+  <div class="row"><span class="grow"></span><button data-close>Huỷ</button><button class="primary" id="pasteOk">Dùng phụ đề này</button></div>
+</div></div>
+
+<div class="modal" id="exportModal"><div class="box">
+  <h3 id="exTitle">Đang xuất…</h3>
+  <div id="exBody" class="muted">Đang sinh giọng và ghép video, vui lòng chờ…</div>
+  <div class="row"><span class="grow"></span><button data-close>Đóng</button></div>
+</div></div>
+
+<input type="file" id="fileIn" hidden multiple>
+<input type="file" id="cloneIn" hidden accept="audio/*,video/*">
+
+<script src="/js/studio.js"></script>
+</body>
+</html>
